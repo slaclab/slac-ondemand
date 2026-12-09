@@ -32,6 +32,16 @@ spec:
                 operator: In
                 values:
                 - "9"
+              # 2026-12-09 temporary to avoid not-yet-upgraded node set
+              - key: kubernetes.io/hostname
+                operator: NotIn  # <--- This acts as the "anti-affinity"
+                values:
+                - sdfk8sc002
+                - sdfk8sc018
+                - sdfk8sc022
+                - sdfk8sc024
+                - sdfk8sc032
+                - sdfk8sc048
       containers:
       - name: ondemand
         imagePullPolicy: Always
