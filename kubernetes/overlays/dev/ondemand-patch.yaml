@@ -103,6 +103,9 @@ spec:
           mountPath: /var/www/ood/apps/sys/activejobs/log
         - name: pun-log
           mountPath: /var/log/ondemand-nginx/
+        # shared per-user secret_key_base across replicas
+        - name: pun-config
+          mountPath: /var/lib/ondemand-nginx/config/puns/
         # apps
         - name: slac-ood-jupyter
           mountPath: /var/www/ood/apps/sys/slac-ood-jupyter/
@@ -313,6 +316,9 @@ spec:
       - name: pun-log
         persistentVolumeClaim:
           claimName: pun-log
+      - name: pun-config
+        persistentVolumeClaim:
+          claimName: pun-config
       - name: dashboard-log
         persistentVolumeClaim:
           claimName: dashboard-log

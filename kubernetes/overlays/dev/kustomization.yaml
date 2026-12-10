@@ -10,6 +10,7 @@ resources:
 - httproute.yaml
 - sdf-home-pvc.yaml
 - ondemand-logs-pvc.yaml
+- pun-config-pvc.yaml
 - slurm-service.yaml
 - ../../base
 
