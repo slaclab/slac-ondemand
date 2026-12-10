@@ -10,6 +10,7 @@ resources:
 - httproute.yaml
 - sdf-home-pvc.yaml
 - ondemand-logs-pvc.yaml
+- pun-config-pvc.yaml
 - slurm-service.yaml
 - ../../base
 
@@ -42,6 +43,11 @@ configMapGenerator:
   - etc/s3df_desktop.yml
   - etc/nginx_stage.yml
   name: ood-config
+  options:
+    disableNameSuffixHash: true
+- files:
+  - etc/dashboard-initializers/session_store.rb
+  name: dashboard-initializers
   options:
     disableNameSuffixHash: true
 - files:
