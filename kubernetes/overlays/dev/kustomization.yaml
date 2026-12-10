@@ -46,6 +46,11 @@ configMapGenerator:
   options:
     disableNameSuffixHash: true
 - files:
+  - etc/dashboard-initializers/session_store.rb
+  name: dashboard-initializers
+  options:
+    disableNameSuffixHash: true
+- files:
   - etc/clusters.d/s3df_batch.yml
   - etc/clusters.d/rubin_interactive.yml
   - etc/clusters.d/supercdms_interactive.yml

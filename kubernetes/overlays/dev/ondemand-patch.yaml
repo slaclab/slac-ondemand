@@ -131,6 +131,10 @@ spec:
           mountPath: /etc/ood/config/apps/dashboard/env
           subPath: pun.env
           readOnly: true
+        # cookie sessions so any replica can validate CSRF
+        - name: dashboard-initializers
+          mountPath: /etc/ood/config/apps/dashboard/initializers/
+          readOnly: true
       - name: slac-ood-jupyter
         image: slaclab/gitclone
         #command: ["/bin/sh","-c","sleep infinity"]
@@ -319,6 +323,9 @@ spec:
       - name: pun-config
         persistentVolumeClaim:
           claimName: pun-config
+      - name: dashboard-initializers
+        configMap:
+          name: dashboard-initializers
       - name: dashboard-log
         persistentVolumeClaim:
           claimName: dashboard-log
