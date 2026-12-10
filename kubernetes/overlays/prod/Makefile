@@ -29,7 +29,3 @@ exit-maintenance-mode:
 
 diff: ensure-context secrets
 	kubectl diff -k .
-
-##### admin/troubleshooting #####
-exec: 
-	kubectl exec -it deployments/ondemand -- bash
