@@ -38,7 +38,10 @@ spec:
         # command: [ "bash", "-c", "sleep infinity" ]
         env:
         - name: OOD_SERVERNAME
-          value: s3df-dev.slac.stanford.edu
+          value: ondemand-dev.slac.stanford.edu
+        # Own hostname: "/" goes to the dashboard instead of the s3df docs path (/public/doc).
+        - name: HTTPD_TOPLEVEL
+          value: /pun/sys/dashboard
         - name: OOD_HOST_REGEX
           value: '\(sdfrome|sdfmilan|sdfampere|sdfiana|sdfturing|sdfada|sdftorino|sdfhopper\)\\d\{3\}\\.sdf\\.slac\\.stanford\\.edu'
         - name: OOD_DEFAULT_SSHHOST
