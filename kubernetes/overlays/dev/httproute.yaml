@@ -12,7 +12,7 @@ kind: HTTPRoute
 metadata:
   name: ondemand
   annotations:
-    auth-dev.sdf.slac.stanford.edu/required: "true"
+    auth.sdf.slac.stanford.edu/required: "true"
 spec:
   hostnames:
     - s3df-dev.slac.stanford.edu
