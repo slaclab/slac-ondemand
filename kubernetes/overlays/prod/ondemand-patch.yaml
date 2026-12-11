@@ -32,15 +32,16 @@ spec:
                 operator: In
                 values:
                 - "9"
+              # 2026-12-09 temporary to avoid not-yet-upgraded node set
               - key: kubernetes.io/hostname
-                operator: In
+                operator: NotIn  # <--- This acts as the "anti-affinity"
                 values:
                 - sdfk8sc002
                 - sdfk8sc018
                 - sdfk8sc022
                 - sdfk8sc024
                 - sdfk8sc032
-
+                - sdfk8sc048
       containers:
       - name: ondemand
         imagePullPolicy: Always
@@ -68,10 +69,10 @@ spec:
 #          mountPath: /etc/ood/config/nginx_stage.yml
 #          subPath: nginx_stage.yml
         - name: linuxhost-adapter-src
-          mountPath: /opt/ood/ondemand/root/usr/share/gems/3.1/ondemand/3.1.11-1/gems/ood_core-0.25.0/lib/ood_core/job/adapters/linux_host/launcher.rb
+          mountPath: /opt/ood/ondemand/root/usr/share/gems/3.1/ondemand/3.1.11-1/gems/ood_core-0.29.0/lib/ood_core/job/adapters/linux_host/launcher.rb
           subPath: launcher.rb
         - name: linuxhost-adapter-src
-          mountPath: /opt/ood/ondemand/root/usr/share/gems/3.1/ondemand/3.1.11-1/gems/ood_core-0.25.0/lib/ood_core/job/adapters/linux_host/templates/script_wrapper.erb.sh
+          mountPath: /opt/ood/ondemand/root/usr/share/gems/3.1/ondemand/3.1.11-1/gems/ood_core-0.29.0/lib/ood_core/job/adapters/linux_host/templates/script_wrapper.erb.sh
           subPath: script_wrapper.erb.sh
         # ssh config
         - name: ssh-config
@@ -81,7 +82,7 @@ spec:
           mountPath: /var/www/ood/apps/sys/shell/app.js
           subPath: app.js
         - name: batch-connect-app-vnc-src
-          mountPath: /opt/ood/ondemand/root/usr/share/gems/3.1/ondemand/3.1.11-1/gems/ood_core-0.25.0/lib/ood_core/batch_connect/templates/vnc.rb
+          mountPath: /opt/ood/ondemand/root/usr/share/gems/3.1/ondemand/3.1.11-1/gems/ood_core-0.29.0/lib/ood_core/batch_connect/templates/vnc.rb
           subPath: vnc.rb
         # general filesystems
         - name: sdf
