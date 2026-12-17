@@ -42,15 +42,16 @@ configMapGenerator:
     disableNameSuffixHash: true
 - files:
   - etc/clusters.d/s3df_batch.yml
-  - etc/clusters.d/rubin_interactive.yml
-  - etc/clusters.d/supercdms_interactive.yml
-  - etc/clusters.d/iana_interactive.yml
-  - etc/clusters.d/suncat_interactive.yml
-  - etc/clusters.d/psana_interactive.yml
-  - etc/clusters.d/neutrino_interactive.yml
-  - etc/clusters.d/mli_interactive.yml
-  - etc/clusters.d/ad_interactive.yml
-  - etc/clusters.d/hopper_interactive.yml
+  # CLOSURE 2026-12: disabled for the reduced-support closure (SLAC Cyber Security); revert in the new year
+  # - etc/clusters.d/rubin_interactive.yml
+  # - etc/clusters.d/supercdms_interactive.yml
+  # - etc/clusters.d/iana_interactive.yml
+  # - etc/clusters.d/suncat_interactive.yml
+  # - etc/clusters.d/psana_interactive.yml
+  # - etc/clusters.d/neutrino_interactive.yml
+  # - etc/clusters.d/mli_interactive.yml
+  # - etc/clusters.d/ad_interactive.yml
+  # - etc/clusters.d/hopper_interactive.yml
   name: ood-clusters
   options:
     disableNameSuffixHash: true
@@ -58,6 +59,11 @@ configMapGenerator:
   - etc/pun.env
   - etc/missing_home_directory.html
   name: pun-html
+- files:
+  - etc/ondemand.d/closure.yml
+  name: ood-ondemand-d
+  options:
+    disableNameSuffixHash: true
 - files:
   - etc/motd
   name: motd

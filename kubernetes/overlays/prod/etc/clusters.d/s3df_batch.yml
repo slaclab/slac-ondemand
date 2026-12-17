@@ -1,8 +1,10 @@
 v2:
   metadata:
     title: "S3DF Batch"
-  login:
-    host: "s3dflogin.slac.stanford.edu"
+  # CLOSURE 2026-12: disabled for the reduced-support closure (SLAC Cyber Security); revert in the new year
+  # (no login host = no shell links from Active Jobs / Files)
+  #login:
+  #  host: "s3dflogin.slac.stanford.edu"
   job:
     adapter: "slurm"
     conf: "/run/slurm/conf/slurm.conf"

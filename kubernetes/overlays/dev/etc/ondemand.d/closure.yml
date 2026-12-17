@@ -1,0 +1,3 @@
+# CLOSURE 2026-12: disabled for the reduced-support closure (SLAC Cyber Security); revert in the new year
+# hide the Files app's "Open in Terminal" button (the shell app is disabled)
+files_enable_shell_button: false
