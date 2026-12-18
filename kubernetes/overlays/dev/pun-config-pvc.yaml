@@ -1,0 +1,11 @@
+# Shared per-user nginx (PUN) config directory
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: pun-config
+spec:
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: 1Gi

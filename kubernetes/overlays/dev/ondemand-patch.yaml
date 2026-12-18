@@ -38,7 +38,10 @@ spec:
         # command: [ "bash", "-c", "sleep infinity" ]
         env:
         - name: OOD_SERVERNAME
-          value: s3df-dev.slac.stanford.edu
+          value: ondemand-dev.slac.stanford.edu
+        # Own hostname: "/" goes to the dashboard instead of the s3df docs path (/public/doc).
+        - name: HTTPD_TOPLEVEL
+          value: /pun/sys/dashboard
         - name: OOD_HOST_REGEX
           value: '\(sdfrome|sdfmilan|sdfampere|sdfiana|sdfturing|sdfada|sdftorino|sdfhopper\)\\d\{3\}\\.sdf\\.slac\\.stanford\\.edu'
         - name: OOD_DEFAULT_SSHHOST
@@ -100,6 +103,9 @@ spec:
           mountPath: /var/www/ood/apps/sys/activejobs/log
         - name: pun-log
           mountPath: /var/log/ondemand-nginx/
+        # shared per-user secret_key_base across replicas
+        - name: pun-config
+          mountPath: /var/lib/ondemand-nginx/config/puns/
         # apps
         - name: slac-ood-jupyter
           mountPath: /var/www/ood/apps/sys/slac-ood-jupyter/
@@ -124,6 +130,10 @@ spec:
         - name: pun-html
           mountPath: /etc/ood/config/apps/dashboard/env
           subPath: pun.env
+          readOnly: true
+        # cookie sessions so any replica can validate CSRF
+        - name: dashboard-initializers
+          mountPath: /etc/ood/config/apps/dashboard/initializers/
           readOnly: true
       - name: slac-ood-jupyter
         image: slaclab/gitclone
@@ -310,6 +320,12 @@ spec:
       - name: pun-log
         persistentVolumeClaim:
           claimName: pun-log
+      - name: pun-config
+        persistentVolumeClaim:
+          claimName: pun-config
+      - name: dashboard-initializers
+        configMap:
+          name: dashboard-initializers
       - name: dashboard-log
         persistentVolumeClaim:
           claimName: dashboard-log

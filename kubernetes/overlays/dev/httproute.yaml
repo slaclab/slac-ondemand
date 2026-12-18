@@ -1,8 +1,10 @@
-# Gateway API replacement for ingress.yaml. parentRefs are injected by Kyverno
-# (generate-k-mirror-vcluster-httproute-and-middleware-k-all). After the s3df-dev DNS cutover,
-# remove maintenance-mode-ingress.yaml from kustomization.yaml and kubectl delete its Ingresses.
-# Not carried over from the Ingress:
-# - cookie affinity (session-route): one replica, so nothing to pin to;
+# Gateway API routes for OnDemand dev on its own hostname, ondemand-dev.slac.stanford.edu (dev run of
+# the prod move to ondemand.slac.stanford.edu). parentRefs are injected by Kyverno
+# (generate-k-mirror-vcluster-httproute-and-middleware-k-all). The old s3df-dev.slac.stanford.edu
+# paths redirect to the new host (ondemand-path-redirect below).
+# Not carried over from the old Ingress:
+# - cookie affinity (session-route): one replica, so nothing to pin to. Prod runs 5: test here
+#   with replicas: 2 before prod (Traefik's Gateway provider has no sticky option we can use yet);
 # - proxy-read-timeout 20s / proxy-connect-timeout 30s: Traefik defaults apply; test long
 #   interactive sessions (/node, /rnode) and large uploads;
 # - client-max-body-size 50m: Traefik sets no limit by default.
@@ -12,7 +14,38 @@ kind: HTTPRoute
 metadata:
   name: ondemand
   annotations:
-    auth-dev.sdf.slac.stanford.edu/required: "true"
+    # Prod authnz on dev, to rehearse the prod move (same as the 2026-12-10 hack on main's route).
+    auth.sdf.slac.stanford.edu/required: "true"
+spec:
+  hostnames:
+    - ondemand-dev.slac.stanford.edu
+  rules:
+    # Whole host: "/" redirects to HTTPD_TOPLEVEL (/pun/sys/dashboard, ondemand-patch.yaml).
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      filters:
+        - type: ExtensionRef
+          extensionRef:
+            group: traefik.io
+            kind: Middleware
+            name: slac-network-allowlist
+        - type: ExtensionRef
+          extensionRef:
+            group: traefik.io
+            kind: Middleware
+            name: strip-vouch-identity
+      backendRefs:
+        - name: ondemand
+          port: 80
+---
+# Old host, no auth (redirects only): s3df-dev.slac.stanford.edu/<OOD path> -> same path and query
+# on ondemand-dev, and /ondemand -> the dashboard there. Remove once nothing links to the old paths.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: ondemand-path-redirect
 spec:
   hostnames:
     - s3df-dev.slac.stanford.edu
@@ -34,29 +67,11 @@ spec:
             type: PathPrefix
             value: /logout
       filters:
-        - type: ExtensionRef
-          extensionRef:
-            group: traefik.io
-            kind: Middleware
-            name: slac-network-allowlist
-        - type: ExtensionRef
-          extensionRef:
-            group: traefik.io
-            kind: Middleware
-            name: strip-vouch-identity
-      backendRefs:
-        - name: ondemand
-          port: 80
----
-# /ondemand -> /pun/sys/dashboard (the Ingress used temporal-redirect, i.e. 302; no auth)
-apiVersion: gateway.networking.k8s.io/v1
-kind: HTTPRoute
-metadata:
-  name: ondemand-path-redirect
-spec:
-  hostnames:
-    - s3df-dev.slac.stanford.edu
-  rules:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            hostname: ondemand-dev.slac.stanford.edu
+            statusCode: 301
     - matches:
         - path:
             type: PathPrefix
@@ -65,7 +80,8 @@ spec:
         - type: RequestRedirect
           requestRedirect:
             scheme: https
+            hostname: ondemand-dev.slac.stanford.edu
             path:
               type: ReplaceFullPath
               replaceFullPath: /pun/sys/dashboard
-            statusCode: 302
+            statusCode: 301
