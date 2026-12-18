@@ -61,6 +61,9 @@ spec:
           value: RewriteRule .* - [E=OOD_AUTH_USER:%{HTTP:x-vouch-idp-claims-name}] 
         - name: USER_ENV
           value: OOD_AUTH_USER
+        # CLOSURE 2026-12: disabled for the reduced-support closure (SLAC Cyber Security); revert in the new year ('Clusters' removed)
+        - name: OOD_DASHBOARD_ITEMS
+          value: "[ 'Documentation', 'Files', 'Jobs', 'Interactive Apps', 'Reports' ]"
         - name: DEBUG
           value: "0"
         volumeMounts:
@@ -78,9 +81,15 @@ spec:
         - name: ssh-config
           mountPath: /etc/ssh/ssh_config.d/01-s3df.conf
           subPath: 01-s3df.conf
-        - name: shell-app-src
-          mountPath: /var/www/ood/apps/sys/shell/app.js
-          subPath: app.js
+        # CLOSURE 2026-12: disabled for the reduced-support closure (SLAC Cyber Security); revert in the new year
+        # empty dir over the shell app: no manifest, nothing to run
+        - name: shell-app-disabled
+          mountPath: /var/www/ood/apps/sys/shell
+          readOnly: true
+        - name: ood-ondemand-d
+          mountPath: /etc/ood/config/ondemand.d/closure.yml
+          subPath: closure.yml
+          readOnly: true
         - name: batch-connect-app-vnc-src
           mountPath: /opt/ood/ondemand/root/usr/share/gems/3.1/ondemand/3.1.16-1/gems/ood_core-0.29.0/lib/ood_core/batch_connect/templates/vnc.rb
           subPath: vnc.rb
@@ -113,12 +122,7 @@ spec:
         - name: slac-ood-cryosparc
           mountPath: /var/www/ood/apps/sys/slac-ood-cryosparc/
           readOnly: true
-        - name: slac-ood-claude-code
-          mountPath: /var/www/ood/apps/sys/bc_claude_code/
-          readOnly: true
-        - name: slac-ood-opencode
-          mountPath: /var/www/ood/apps/sys/bc_opencode/
-          readOnly: true
+        # CLOSURE 2026-12: disabled for the reduced-support closure (SLAC Cyber Security); revert in the new year: slac-ood-claude-code and slac-ood-opencode removed
         # customisation
         - name: motd
           mountPath: /etc/motd
@@ -197,48 +201,6 @@ spec:
         volumeMounts:
         - mountPath: /app
           name: slac-ood-cryosparc
-      - name: slac-ood-claude-code
-        image: slaclab/gitclone
-        resources:
-          limits:
-            ephemeral-storage: 100Mi
-          requests:
-            ephemeral-storage: 100Mi
-        env:
-        - name: http_proxy
-          value: http://sdfproxy.sdf.slac.stanford.edu:3128
-        - name: https_proxy
-          value: http://sdfproxy.sdf.slac.stanford.edu:3128
-        - name: no_proxy
-          value: .slac.stanford.edu
-        - name: GIT_REPO
-          value: https://github.com/slaclab/slac-ood-claude-code.git
-        - name: GIT_RELEASE
-          value: prod
-        volumeMounts:
-        - mountPath: /app
-          name: slac-ood-claude-code
-      - name: slac-ood-opencode
-        image: slaclab/gitclone
-        resources:
-          limits:
-            ephemeral-storage: 100Mi
-          requests:
-            ephemeral-storage: 100Mi
-        env:
-        - name: http_proxy
-          value: http://sdfproxy.sdf.slac.stanford.edu:3128
-        - name: https_proxy
-          value: http://sdfproxy.sdf.slac.stanford.edu:3128
-        - name: no_proxy
-          value: .slac.stanford.edu
-        - name: GIT_REPO
-          value: https://github.com/slaclab/slac-ood-opencode.git
-        - name: GIT_RELEASE
-          value: prod
-        volumeMounts:
-        - mountPath: /app
-          name: slac-ood-opencode
       volumes:
       - name: ood-config-nginx-stage
         configMap:
@@ -249,9 +211,11 @@ spec:
       - name: linuxhost-adapter-src
         configMap:
           name: linuxhost-adapter-src
-      - name: shell-app-src
+      - name: shell-app-disabled
+        emptyDir: {}
+      - name: ood-ondemand-d
         configMap:
-          name: shell-app-src
+          name: ood-ondemand-d
       - name: batch-connect-app-vnc-src
         configMap:
           name: batch-connect-app-vnc-src
@@ -264,10 +228,6 @@ spec:
       - name: slac-ood-cryosparc
         emptyDir: {}
       - name: slac-ood-desktop
-        emptyDir: {}
-      - name: slac-ood-claude-code
-        emptyDir: {}
-      - name: slac-ood-opencode
         emptyDir: {}
       - name: motd
         configMap:
